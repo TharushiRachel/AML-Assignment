@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense Analyzer</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f6f7fb;
+        margin: 0;
+        color: #1f2933;
+      }
+      header {
+        background: #1f2933;
+        color: #fff;
+        padding: 24px 32px;
+      }
+      main {
+        padding: 32px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      }
+      .card h2 {
+        margin-top: 0;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .metric {
+        background: #f9fafb;
+        border-radius: 10px;
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+      }
+      .metric span {
+        display: block;
+        font-size: 12px;
+        color: #6b7280;
+      }
+      .metric strong {
+        font-size: 16px;
+      }
+      .data-table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      .data-table th,
+      .data-table td {
+        border: 1px solid #e5e7eb;
+        padding: 8px 10px;
+        text-align: left;
+      }
+      .data-table th {
+        background: #f1f5f9;
+      }
+      img {
+        max-width: 100%;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+      }
+      .notice {
+        padding: 12px 16px;
+        background: #e2e8f0;
+        border-radius: 8px;
+      }
+      .flash {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+      }
+      form {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      input[type="file"] {
+        padding: 6px;
+      }
+      button {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #1d4ed8;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Expense Analyzer - Flask Frontend</h1>
+    </header>
+    <main>
+      <div class="card">
+        <h2>Upload Expenses CSV</h2>
+        <form action="/analyze" method="post" enctype="multipart/form-data">
+          <input type="file" name="file" accept=".csv" />
+          <button type="submit">Analyze</button>
+        </form>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="flash">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% if not basic_stats %}
+          <p class="notice">
+            Upload your exported <strong>expenses.csv</strong> file to view summary
+            statistics, charts, and next-week predictions.
+          </p>
+        {% endif %}
+      </div>
+
+      {% if basic_stats %}
+        <div class="card">
+          <h2>Basic Statistics</h2>
+          <div class="metrics">
+            {% for label, value in basic_stats.items() %}
+              <div class="metric">
+                <span>{{ label }}</span>
+                <strong>{{ value }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Category Analysis</h2>
+          {{ category_table|safe }}
+          <p></p>
+          <img src="{{ url_for('static', filename=category_plot) }}" alt="Category Plot" />
+        </div>
+
+        <div class="card">
+          <h2>Monthly Analysis</h2>
+          {{ monthly_table|safe }}
+          <p></p>
+          <img src="{{ url_for('static', filename=monthly_plot) }}" alt="Monthly Plot" />
+        </div>
+
+        <div class="card">
+          <h2>Top Expenses</h2>
+          {{ top_table|safe }}
+        </div>
+
+        <div class="card">
+          <h2>Next Week Prediction (Starting {{ next_week_start }})</h2>
+          {{ prediction_table|safe }}
+          <p></p>
+          <img src="{{ url_for('static', filename=prediction_plot) }}" alt="Prediction Plot" />
+        </div>
+      {% endif %}
+    </main>
+  </body>
+</html>
